@@ -1,0 +1,34 @@
+{
+  "id": "trend-regime-classifier",
+  "name": "Trend Regime Classifier",
+  "author": "tabneo",
+  "author_uid": "tabneo",
+  "version": "1.0.0",
+  "category": "trend",
+  "tags": [
+    "numpy",
+    "scipy",
+    "trend",
+    "regime",
+    "bias-filter",
+    "signal-processing"
+  ],
+  "type": "indicator",
+  "access": "open-source",
+  "price": 0,
+  "currency": "USD",
+  "description": "General-purpose trend capture and bias filter using statistical and digital signal processing methods for regime detection and trend classification",
+  "official": true,
+  "beta": false,
+  "likes": 0,
+  "uses": 0,
+  "language": "Python",
+  "languages": [
+    "python"
+  ],
+  "min_platform_version": "2.0",
+  "screenshots": [],
+  "backtest_summary": {},
+  "created": "2026-06-30",
+  "updated": "2026-06-30"
+}
