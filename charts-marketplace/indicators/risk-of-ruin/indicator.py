@@ -27,19 +27,13 @@ for i in range(lookback, n):
     wr = len(wins) / len(returns) if returns else 0
     win_rate_arr[i] = wr * 100.0
 
-    ruin_count = 0
+    # Every simulation of a bar is drawn at once: one at a time was too slow for a long chart.
+    r = np.array(returns)
     trade_risk = risk_pct / 100.0
-    for s in range(num_sims):
-        equity = 1.0
-        np.random.seed(i * num_sims + s)
-        for t in range(lookback):
-            idx = np.random.randint(0, len(returns))
-            r = returns[idx]
-            equity *= (1.0 + r * trade_risk / max(abs(r), 1e-8) if abs(r) > 0 else 1.0)
-            equity = max(equity, 0)
-            if equity <= ruin_thresh:
-                ruin_count += 1
-                break
+    factor = 1.0 + np.sign(r) * np.where(np.abs(r) >= 1e-8, trade_risk, r * trade_risk / 1e-8)
+    draws = np.random.RandomState(i).randint(0, len(r), (num_sims, lookback))
+    paths = np.cumprod(factor[draws], axis=1)
+    ruin_count = int((paths <= ruin_thresh).any(axis=1).sum())
 
     ror[i] = ruin_count / num_sims * 100.0
     survival[i] = 100.0 - ror[i]
