@@ -20,6 +20,8 @@ is_squeeze = bb_width <= width_min * 1.05
 
 # Expansion breakout after squeeze
 n = len(close)
+crossunder_close_basis = ta.crossunder(close, basis)
+crossover_close_basis = ta.crossover(close, basis)
 for i in range(2, n):
     strategy.set_bar_index(i)
     expanding_i = bb_width[i] > bb_width[i-1] * 1.1
@@ -28,9 +30,9 @@ for i in range(2, n):
             strategy.entry("Long", strategy.LONG)
         else:
             strategy.entry("Short", strategy.SHORT)
-    if ta.crossunder(close, basis)[i]:
+    if crossunder_close_basis[i]:
         strategy.close("Long")
-    if ta.crossover(close, basis)[i]:
+    if crossover_close_basis[i]:
         strategy.close("Short")
 
 p_bb_upper = plot(upper, title="Upper Band", color="#9c27b0")

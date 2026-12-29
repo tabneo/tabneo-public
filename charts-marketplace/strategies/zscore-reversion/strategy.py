@@ -16,13 +16,15 @@ zscore = (close - sma) / stdev
 
 # Buy when Z-score drops below negative threshold (oversold)
 n = len(close)
+crossover_zscore_neg_entry_z = ta.crossover(zscore, -entry_z)
+crossunder_zscore_entry_z = ta.crossunder(zscore, entry_z)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if ta.crossover(zscore, -entry_z)[i]:
+    if crossover_zscore_neg_entry_z[i]:
         strategy.entry("Long", strategy.LONG)
 
     # Sell when Z-score rises above positive threshold (overbought)
-    if ta.crossunder(zscore, entry_z)[i]:
+    if crossunder_zscore_entry_z[i]:
         strategy.entry("Short", strategy.SHORT)
 
     # Exit when Z-score returns to exit level

@@ -18,9 +18,10 @@ slow_sma = ta.sma(close, slow_len)
 exit_cond = ta.crossunder(fast_sma, mid_sma)
 
 n = len(close)
+crossover_fast_sma_mid_sma = ta.crossover(fast_sma, mid_sma)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if (ta.crossover(fast_sma, mid_sma)[i] and mid_sma[i] > slow_sma[i]):
+    if (crossover_fast_sma_mid_sma[i] and mid_sma[i] > slow_sma[i]):
         strategy.entry("Long", strategy.LONG)
     if exit_cond[i]:
         strategy.close("Long")

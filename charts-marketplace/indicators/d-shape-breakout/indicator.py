@@ -29,11 +29,12 @@ breakout_down = np.zeros(n, dtype=bool)
 arc_resist = np.full(n, np.nan)
 arc_support = np.full(n, np.nan)
 
+swing_atr = ta.atr(high, low, close, swing_length)
 for i in range(swing_length, n):
     # Check resistance arcs from swing highs
     if not np.isnan(swing_highs[i]):
         pivot = float(swing_highs[i])
-        atr_val = float(np.array(ta.atr(high, low, close, swing_length), dtype=float)[i])
+        atr_val = float(np.array(swing_atr, dtype=float)[i])
         radius = atr_val * 2.0
         for j in range(1, min(arc_bars + 1, n - i)):
             t = j / arc_bars
@@ -53,7 +54,7 @@ for i in range(swing_length, n):
     # Check support arcs from swing lows
     if not np.isnan(swing_lows[i]):
         pivot = float(swing_lows[i])
-        atr_val = float(np.array(ta.atr(high, low, close, swing_length), dtype=float)[i])
+        atr_val = float(np.array(swing_atr, dtype=float)[i])
         radius = atr_val * 2.0
         for j in range(1, min(arc_bars + 1, n - i)):
             t = j / arc_bars

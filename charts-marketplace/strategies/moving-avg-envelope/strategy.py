@@ -16,19 +16,23 @@ atr = ta.atr(high, low, close, 14)
 
 # Enter long on upper envelope breakout
 n = len(close)
+crossover_close_upper = ta.crossover(close, upper)
+crossunder_close_lower = ta.crossunder(close, lower)
+crossunder_close_basis = ta.crossunder(close, basis)
+crossover_close_basis = ta.crossover(close, basis)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if ta.crossover(close, upper)[i]:
+    if crossover_close_upper[i]:
         strategy.entry("Long", strategy.LONG)
 
     # Enter short on lower envelope breakdown
-    if ta.crossunder(close, lower)[i]:
+    if crossunder_close_lower[i]:
         strategy.entry("Short", strategy.SHORT)
 
     # Exit at basis
-    if ta.crossunder(close, basis)[i]:
+    if crossunder_close_basis[i]:
         strategy.close("Long")
-    if ta.crossover(close, basis)[i]:
+    if crossover_close_basis[i]:
         strategy.close("Short")
 
 p1 = plot(upper, title="Upper Envelope", color="green")

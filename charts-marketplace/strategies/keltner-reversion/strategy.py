@@ -14,18 +14,22 @@ upper, basis, lower = ta.kc(close, high, low, close, length, mult)
 
 # Mean reversion entries
 n = len(close)
+crossover_close_lower = ta.crossover(close, lower)
+crossunder_close_upper = ta.crossunder(close, upper)
+crossover_close_basis = ta.crossover(close, basis)
+crossunder_close_basis = ta.crossunder(close, basis)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if ta.crossover(close, lower)[i]:
+    if crossover_close_lower[i]:
         strategy.entry("Long", strategy.LONG)
 
-    if ta.crossunder(close, upper)[i]:
+    if crossunder_close_upper[i]:
         strategy.entry("Short", strategy.SHORT)
 
     # Exit at basis
-    if ta.crossover(close, basis)[i]:
+    if crossover_close_basis[i]:
         strategy.close("Short")
-    if ta.crossunder(close, basis)[i]:
+    if crossunder_close_basis[i]:
         strategy.close("Long")
 
 plot(upper, title="KC Upper", color="red")

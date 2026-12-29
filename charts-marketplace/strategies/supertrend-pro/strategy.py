@@ -13,11 +13,13 @@ atr_val = ta.atr(high, low, close, atr_period)
 supertrend, direction = ta.supertrend(high, low, close, atr_period, multiplier)
 
 n = len(close)
+crossover_direction_0 = ta.crossover(direction, 0)
+crossunder_direction_0 = ta.crossunder(direction, 0)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if ta.crossover(direction, 0)[i]:
+    if crossover_direction_0[i]:
         strategy.entry("Long", strategy.LONG)
-    if ta.crossunder(direction, 0)[i]:
+    if crossunder_direction_0[i]:
         strategy.entry("Short", strategy.SHORT)
 
     if use_trailing:

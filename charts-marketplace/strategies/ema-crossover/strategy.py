@@ -18,9 +18,10 @@ trend_ema = ta.ema(close, trend_len)
 exit_cond = ta.crossunder(fast_ema, slow_ema)
 
 n = len(close)
+crossover_fast_ema_slow_ema = ta.crossover(fast_ema, slow_ema)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if (ta.crossover(fast_ema, slow_ema)[i] and close[i] > trend_ema[i]):
+    if (crossover_fast_ema_slow_ema[i] and close[i] > trend_ema[i]):
         strategy.entry("Long", strategy.LONG)
     if exit_cond[i]:
         strategy.close("Long")
