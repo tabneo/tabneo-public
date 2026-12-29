@@ -7,6 +7,8 @@ Uses an isolation forest algorithm to detect anomalous price and volume patterns
 ## How It Works
 
 - Extracts features: bar-to-bar return, volume ratio, candle body ratio, and range normalized by ATR
+- Refits the model about every 30 bars, at fixed times, on the bars before them, so a new bar does not change past results
+- Scores the latest 1000 bars, so it stays fast in a browser
 - Trains an isolation forest on a rolling window to learn normal market behavior
 - Scores the current bar's deviation from normal patterns (0-100 scale)
 - Flags bars classified as anomalies with triangle markers

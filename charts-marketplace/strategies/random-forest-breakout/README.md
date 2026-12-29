@@ -7,6 +7,8 @@ Trains a random forest ensemble on volume, volatility, and price pattern feature
 ## How It Works
 
 - Extracts features: range position (price within recent high-low range), volume ratio, ATR ratio, and 5-bar return
+- Refits the model about every 30 bars, at fixed times, on the bars before them, so a new bar does not change past results
+- Scores the latest 1000 bars, so it stays fast in a browser
 - Trains a random forest classifier on a rolling window to predict significant upward breakouts
 - Generates entry signals when breakout probability crosses above the configurable threshold
 - Sets stop-loss and take-profit using ATR multiples for adaptive risk management
