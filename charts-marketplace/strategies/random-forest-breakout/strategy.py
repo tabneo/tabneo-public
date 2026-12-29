@@ -36,25 +36,27 @@ for i in range(5, n):
     ret_5[i] = (src[i] - src[i - 5]) / max(src[i - 5], 1e-10)
 
 breakout_prob = np.full(n, 0.5)
-start = train_window + length + 10
+features = np.column_stack([range_pos, vol_ratio, atr_norm, ret_5])
 
-for i in range(start, n):
-    ts = i - train_window
-    X, y = [], []
-    for j in range(ts, i - 5):
-        X.append([range_pos[j], vol_ratio[j], atr_norm[j], ret_5[j]])
-        future_ret = (src[min(j + 5, n - 1)] - src[j]) / max(src[j], 1e-10)
+# A forest per bar is too slow in a browser: one is fitted every REFIT bars, on the bars before them,
+# and only the latest MAX_BARS are scored.
+REFIT = 20
+MAX_BARS = 1000
+start = max(train_window + length + 10, n - MAX_BARS)
+
+for i in range(start, n, REFIT):
+    y = []
+    for j in range(i - train_window, i - 5):
+        future_ret = (src[j + 5] - src[j]) / max(src[j], 1e-10)
         y.append(1 if future_ret > atr_vals[j] * 0.5 / max(src[j], 1e-10) else 0)
-    X = np.array(X)
     y = np.array(y)
     if len(np.unique(y)) < 2:
         continue
     rf = RandomForestClassifier(n_estimators=min(n_trees, 50), max_depth=4, random_state=42)
-    rf.fit(X, y)
-    xc = np.array([[range_pos[i], vol_ratio[i], atr_norm[i], ret_5[i]]])
-    prob = rf.predict_proba(xc)
+    rf.fit(features[i - train_window:i - 5], y)
+    prob = rf.predict_proba(features[i:i + REFIT])
     if prob.shape[1] == 2:
-        breakout_prob[i] = prob[0, 1]
+        breakout_prob[i:i + REFIT] = prob[:, 1]
 
 # Signals
 long_signal = np.zeros(n, dtype=bool)

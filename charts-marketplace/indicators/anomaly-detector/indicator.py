@@ -28,22 +28,20 @@ range_norm = (hi - lo) / np.where(atr_vals > 0, atr_vals, 1)
 
 anomaly_score = np.zeros(n)
 is_anomaly = np.zeros(n, dtype=bool)
-start = train_window + length + 5
+features = np.column_stack([ret, vol_ratio, body_ratio, range_norm])
 
-for i in range(start, n):
-    ts = i - train_window
-    X = []
-    for j in range(ts, i + 1):
-        X.append([ret[j], vol_ratio[j], body_ratio[j], range_norm[j]])
-    X = np.array(X)
+# A forest per bar is too slow in a browser: one is fitted every REFIT bars, on the bars before them,
+# and only the latest MAX_BARS are scored.
+REFIT = 20
+MAX_BARS = 1000
+start = max(train_window + length + 5, n - MAX_BARS)
 
-    iso = IsolationForest(contamination=contamination, random_state=42, n_estimators=50)
-    iso.fit(X[:-1])
-
-    score = iso.decision_function(X[-1:])
-    pred = iso.predict(X[-1:])
-    anomaly_score[i] = -score[0]  # Higher = more anomalous
-    is_anomaly[i] = pred[0] == -1
+for i in range(start, n, REFIT):
+    block = features[i:i + REFIT]
+    iso = IsolationForest(contamination=contamination, random_state=42, n_estimators=25)
+    iso.fit(features[i - train_window:i])
+    anomaly_score[i:i + REFIT] = -iso.decision_function(block)  # Higher = more anomalous
+    is_anomaly[i:i + REFIT] = iso.predict(block) == -1
 
 # Normalize anomaly score to 0-100
 valid = anomaly_score[start:]
