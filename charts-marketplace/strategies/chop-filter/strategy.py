@@ -19,12 +19,14 @@ slow = ta.ema(close, ema_slow)
 
 # Only trade when market is trending (low choppiness)
 n = len(close)
+crossover_fast_slow = ta.crossover(fast, slow)
+crossunder_fast_slow = ta.crossunder(fast, slow)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if (chop[i] < chop_threshold) and ta.crossover(fast, slow)[i]:
+    if (chop[i] < chop_threshold) and crossover_fast_slow[i]:
         strategy.entry("Long", strategy.LONG)
 
-    if (chop[i] < chop_threshold) and ta.crossunder(fast, slow)[i]:
+    if (chop[i] < chop_threshold) and crossunder_fast_slow[i]:
         strategy.entry("Short", strategy.SHORT)
 
     # Exit if market becomes choppy

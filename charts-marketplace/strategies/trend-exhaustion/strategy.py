@@ -44,6 +44,8 @@ bgcolor(bull_exhaustion, color="rgba(0,255,0,0.1)")
 n = len(close)
 last_signal_idx = -100
 
+crossunder_close_ma = ta.crossunder(close, ma)
+crossover_close_ma = ta.crossover(close, ma)
 for i in range(len(close)):
     strategy.set_bar_index(i)
     if bull_exhaustion[i]:
@@ -51,9 +53,9 @@ for i in range(len(close)):
     elif bear_exhaustion[i]:
         strategy.entry("Short", strategy.SHORT)
 
-    if strategy.position_size > 0 and ta.crossunder(close, ma)[i]:
+    if strategy.position_size > 0 and crossunder_close_ma[i]:
         strategy.close("Long")
-    elif strategy.position_size < 0 and ta.crossover(close, ma)[i]:
+    elif strategy.position_size < 0 and crossover_close_ma[i]:
         strategy.close("Short")
 
     # --- Rich annotations ---

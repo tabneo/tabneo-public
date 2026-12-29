@@ -28,6 +28,8 @@ long_signal = ta.crossover(close, upper) & in_squeeze
 short_signal = ta.crossunder(close, lower) & in_squeeze
 
 n = len(close)
+crossunder_close_basis = ta.crossunder(close, basis)
+crossover_close_basis = ta.crossover(close, basis)
 for i in range(1, n):
     strategy.set_bar_index(i)
     if long_signal[i]:
@@ -37,10 +39,10 @@ for i in range(1, n):
         strategy.entry("Short", strategy.SHORT)
 
     # Exit when price returns inside bands
-    if ta.crossunder(close, basis)[i]:
+    if crossunder_close_basis[i]:
         strategy.close("Long")
 
-    if ta.crossover(close, basis)[i]:
+    if crossover_close_basis[i]:
         strategy.close("Short")
 
     strategy.exit("Long SL", from_entry="Long", trail_offset=atr[i] * atr_sl_mult)

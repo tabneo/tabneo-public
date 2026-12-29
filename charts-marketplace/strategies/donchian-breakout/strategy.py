@@ -22,6 +22,8 @@ long_entry = ta.crossover(close, entry_upper)
 short_entry = ta.crossunder(close, entry_lower)
 
 n = len(close)
+crossunder_close_exit_lower = ta.crossunder(close, exit_lower)
+crossover_close_exit_upper = ta.crossover(close, exit_upper)
 for i in range(1, n):
     strategy.set_bar_index(i)
     if long_entry[i]:
@@ -31,10 +33,10 @@ for i in range(1, n):
         strategy.entry("Short", strategy.SHORT)
 
     # Exit on opposite exit channel break
-    if ta.crossunder(close, exit_lower)[i]:
+    if crossunder_close_exit_lower[i]:
         strategy.close("Long")
 
-    if ta.crossover(close, exit_upper)[i]:
+    if crossover_close_exit_upper[i]:
         strategy.close("Short")
 
     # Optional ATR trailing stop

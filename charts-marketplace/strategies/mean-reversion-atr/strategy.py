@@ -18,18 +18,22 @@ lower_band = sma - atr * atr_mult
 
 # Enter when price reverts from ATR extremes
 n = len(close)
+crossover_close_lower_band = ta.crossover(close, lower_band)
+crossunder_close_upper_band = ta.crossunder(close, upper_band)
+crossunder_close_sma = ta.crossunder(close, sma)
+crossover_close_sma = ta.crossover(close, sma)
 for i in range(1, n):
     strategy.set_bar_index(i)
-    if ta.crossover(close, lower_band)[i]:
+    if crossover_close_lower_band[i]:
         strategy.entry("Long", strategy.LONG)
 
-    if ta.crossunder(close, upper_band)[i]:
+    if crossunder_close_upper_band[i]:
         strategy.entry("Short", strategy.SHORT)
 
     # Exit at SMA
-    if ta.crossunder(close, sma)[i]:
+    if crossunder_close_sma[i]:
         strategy.close("Long")
-    if ta.crossover(close, sma)[i]:
+    if crossover_close_sma[i]:
         strategy.close("Short")
 
 plot(sma, title="SMA", color="blue")

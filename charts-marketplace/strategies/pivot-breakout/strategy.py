@@ -23,6 +23,10 @@ vol_confirm = volume > avg_vol * vol_mult if use_volume else np.ones(len(close),
 long_signal = (close > pivot_high) & vol_confirm
 short_signal = (close < pivot_low) & vol_confirm
 
+mid = (pivot_high + pivot_low) / 2
+crossunder_mid = ta.crossunder(close, mid)
+crossover_mid = ta.crossover(close, mid)
+
 n = len(close)
 for i in range(1, n):
     strategy.set_bar_index(i)
@@ -33,11 +37,10 @@ for i in range(1, n):
         strategy.entry("Short", strategy.SHORT)
 
     # Exit when price returns to mid range
-    mid = (pivot_high + pivot_low) / 2
-    if ta.crossunder(close, mid)[i]:
+    if crossunder_mid[i]:
         strategy.close("Long")
 
-    if ta.crossover(close, mid)[i]:
+    if crossover_mid[i]:
         strategy.close("Short")
 
 p1 = plot(pivot_high, title="Pivot High", color="green")

@@ -26,6 +26,8 @@ else:
     short_signal = ta.crossunder(low, range_low)
 
 n = len(close)
+crossunder_close_range_mid = ta.crossunder(close, range_mid)
+crossover_close_range_mid = ta.crossover(close, range_mid)
 for i in range(1, n):
     strategy.set_bar_index(i)
     if long_signal[i]:
@@ -35,10 +37,10 @@ for i in range(1, n):
         strategy.entry("Short", strategy.SHORT)
 
     # Exit at midline or ATR stop
-    if ta.crossunder(close, range_mid)[i]:
+    if crossunder_close_range_mid[i]:
         strategy.close("Long")
 
-    if ta.crossover(close, range_mid)[i]:
+    if crossover_close_range_mid[i]:
         strategy.close("Short")
 
     strategy.exit("Long SL", from_entry="Long", trail_offset=atr[i] * atr_sl_mult)

@@ -22,6 +22,11 @@ lower_band = basis - atr * atr_mult
 long_signal = ta.crossover(close, upper_band)
 short_signal = ta.crossunder(close, lower_band)
 
+exit_upper = basis + atr * exit_mult
+exit_lower = basis - atr * exit_mult
+crossunder_exit = ta.crossunder(close, exit_lower)
+crossover_exit = ta.crossover(close, exit_upper)
+
 n = len(close)
 for i in range(1, n):
     strategy.set_bar_index(i)
@@ -32,13 +37,10 @@ for i in range(1, n):
         strategy.entry("Short", strategy.SHORT)
 
     # Exit using tighter ATR band
-    exit_upper = basis + atr * exit_mult
-    exit_lower = basis - atr * exit_mult
-
-    if ta.crossunder(close, exit_lower)[i]:
+    if crossunder_exit[i]:
         strategy.close("Long")
 
-    if ta.crossover(close, exit_upper)[i]:
+    if crossover_exit[i]:
         strategy.close("Short")
 
 p1 = plot(upper_band, title="Upper ATR Band", color="green")
