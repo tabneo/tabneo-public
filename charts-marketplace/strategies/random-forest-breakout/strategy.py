@@ -38,25 +38,30 @@ for i in range(5, n):
 breakout_prob = np.full(n, 0.5)
 features = np.column_stack([range_pos, vol_ratio, atr_norm, ret_5])
 
-# A forest per bar is too slow in a browser: one is fitted every REFIT bars, on the bars before them,
-# and only the latest MAX_BARS are scored.
-REFIT = 20
+# A forest per bar is too slow in a browser: one is fitted per block of about BLOCK bars, on the bars before the
+# block, and only the latest MAX_BARS are scored. Blocks are fixed to the clock, not to the number of bars loaded,
+# so a new bar never refits the past.
+BLOCK = 30
 MAX_BARS = 1000
-start = max(train_window + length + 10, n - MAX_BARS)
+stamps = np.array(time, dtype=float)
+span = BLOCK * np.median(np.diff(stamps)) if n > 1 else 1.0
+edges = [0] + [i for i in range(1, n) if stamps[i] // span != stamps[i - 1] // span] + [n]
 
-for i in range(start, n, REFIT):
+for first, end in zip(edges[:-1], edges[1:]):
+    if first < train_window + length + 10 or end <= n - MAX_BARS:
+        continue
     y = []
-    for j in range(i - train_window, i - 5):
+    for j in range(first - train_window, first - 5):
         future_ret = (src[j + 5] - src[j]) / max(src[j], 1e-10)
         y.append(1 if future_ret > atr_vals[j] * 0.5 / max(src[j], 1e-10) else 0)
     y = np.array(y)
     if len(np.unique(y)) < 2:
         continue
     rf = RandomForestClassifier(n_estimators=min(n_trees, 50), max_depth=4, random_state=42)
-    rf.fit(features[i - train_window:i - 5], y)
-    prob = rf.predict_proba(features[i:i + REFIT])
+    rf.fit(features[first - train_window:first - 5], y)
+    prob = rf.predict_proba(features[first:end])
     if prob.shape[1] == 2:
-        breakout_prob[i:i + REFIT] = prob[:, 1]
+        breakout_prob[first:end] = prob[:, 1]
 
 # Signals
 long_signal = np.zeros(n, dtype=bool)

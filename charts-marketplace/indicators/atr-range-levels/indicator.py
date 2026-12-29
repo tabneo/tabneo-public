@@ -41,24 +41,20 @@ lower = ref - atr * multiplier
 half_upper = ref + atr * multiplier * 0.5
 half_lower = ref - atr * multiplier * 0.5
 
-# Only plot from atr_len onward where values are valid
+# Levels are only valid from atr_len onward; the bars before it stay empty.
 valid_start = atr_len
+for level in (upper, lower, ref, half_upper, half_lower):
+    level[:valid_start] = np.nan
 
-upper_list = upper[valid_start:].tolist()
-lower_list = lower[valid_start:].tolist()
-ref_list = ref[valid_start:].tolist()
-
-p_upper = plot(upper_list, title="Upper Range", color="#f44336", linewidth=2)
-p_lower = plot(lower_list, title="Lower Range", color="#4CAF50", linewidth=2)
-p_ref = plot(ref_list, title="Reference", color="#42a5f5", linewidth=1)
+p_upper = plot(upper, title="Upper Range", color="#f44336", linewidth=2)
+p_lower = plot(lower, title="Lower Range", color="#4CAF50", linewidth=2)
+p_ref = plot(ref, title="Reference", color="#42a5f5", linewidth=1)
 
 fill(p_upper, p_lower, color="rgba(33,150,243,0.06)")
 
 if show_half:
-    half_upper_list = half_upper[valid_start:].tolist()
-    half_lower_list = half_lower[valid_start:].tolist()
-    plot(half_upper_list, title="50% Upper", color="#FF9800", linewidth=1)
-    plot(half_lower_list, title="50% Lower", color="#FF9800", linewidth=1)
+    plot(half_upper, title="50% Upper", color="#FF9800", linewidth=1)
+    plot(half_lower, title="50% Lower", color="#FF9800", linewidth=1)
 
 # Color-coded background zones
 near_upper = np.zeros(n, dtype=bool)
@@ -74,8 +70,8 @@ for i in range(valid_start, n):
         elif dist >= 0.4:
             near_half[i] = True
 
-bgcolor(near_upper[valid_start:].tolist(), color="rgba(244,67,54,0.08)")
-bgcolor(near_half[valid_start:].tolist(), color="rgba(255,152,0,0.06)")
+bgcolor(near_upper, color="rgba(244,67,54,0.08)")
+bgcolor(near_half, color="rgba(255,152,0,0.06)")
 
 # End labels
 if n > valid_start + 5:

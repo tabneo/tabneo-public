@@ -30,25 +30,27 @@ anomaly_score = np.zeros(n)
 is_anomaly = np.zeros(n, dtype=bool)
 features = np.column_stack([ret, vol_ratio, body_ratio, range_norm])
 
-# A forest per bar is too slow in a browser: one is fitted every REFIT bars, on the bars before them,
-# and only the latest MAX_BARS are scored.
-REFIT = 20
+# A forest per bar is too slow in a browser: one is fitted per block of about BLOCK bars, on the bars before the
+# block, and only the latest MAX_BARS are scored. Blocks are fixed to the clock, not to the number of bars loaded,
+# so a new bar never refits the past.
+BLOCK = 30
 MAX_BARS = 1000
-start = max(train_window + length + 5, n - MAX_BARS)
+stamps = np.array(time, dtype=float)
+span = BLOCK * np.median(np.diff(stamps)) if n > 1 else 1.0
+edges = [0] + [i for i in range(1, n) if stamps[i] // span != stamps[i - 1] // span] + [n]
 
-for i in range(start, n, REFIT):
-    block = features[i:i + REFIT]
+for first, end in zip(edges[:-1], edges[1:]):
+    if first < train_window + length + 5 or end <= n - MAX_BARS:
+        continue
+    past = features[first - train_window:first]
     iso = IsolationForest(contamination=contamination, random_state=42, n_estimators=25)
-    iso.fit(features[i - train_window:i])
-    anomaly_score[i:i + REFIT] = -iso.decision_function(block)  # Higher = more anomalous
-    is_anomaly[i:i + REFIT] = iso.predict(block) == -1
-
-# Normalize anomaly score to 0-100
-valid = anomaly_score[start:]
-if len(valid) > 0:
-    mn, mx = np.min(valid), np.max(valid)
-    if mx > mn:
-        anomaly_score[start:] = (anomaly_score[start:] - mn) / (mx - mn) * 100
+    iso.fit(past)
+    # 0-100 against the range of the bars it was fitted on (higher = more anomalous), so later bars change nothing
+    seen = -iso.decision_function(past)
+    scores = -iso.decision_function(features[first:end])
+    spread = max(seen.max() - seen.min(), 1e-10)
+    anomaly_score[first:end] = np.clip((scores - seen.min()) / spread * 100, 0, 100)
+    is_anomaly[first:end] = iso.predict(features[first:end]) == -1
 
 alert_level = anomaly_score > 70
 

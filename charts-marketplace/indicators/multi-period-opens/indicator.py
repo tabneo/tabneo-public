@@ -24,19 +24,19 @@ def period_open(lookback):
 
 if show_daily and n > DAILY_BARS:
     d_open = period_open(DAILY_BARS)
-    plot(d_open[DAILY_BARS:].tolist(), title="Daily Open", color="#42a5f5", linewidth=1)
+    plot(d_open, title="Daily Open", color="#42a5f5", linewidth=1)
 
 if show_weekly and n > WEEKLY_BARS:
     w_open = period_open(WEEKLY_BARS)
-    plot(w_open[WEEKLY_BARS:].tolist(), title="Weekly Open", color="#ab47bc", linewidth=1)
+    plot(w_open, title="Weekly Open", color="#ab47bc", linewidth=1)
 
 if show_monthly and n > MONTHLY_BARS:
     m_open = period_open(MONTHLY_BARS)
-    plot(m_open[MONTHLY_BARS:].tolist(), title="Monthly Open", color="#FF9800", linewidth=1)
+    plot(m_open, title="Monthly Open", color="#FF9800", linewidth=1)
 
 if show_yearly and n > YEARLY_BARS:
     y_open = period_open(YEARLY_BARS)
-    plot(y_open[YEARLY_BARS:].tolist(), title="Yearly Open", color="#4CAF50", linewidth=1)
+    plot(y_open, title="Yearly Open", color="#4CAF50", linewidth=1)
 
 if n > YEARLY_BARS + 5:
     if show_daily:
